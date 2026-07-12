@@ -235,7 +235,7 @@ CATEGORY_KEYWORDS = {
     ],
     'SPORTS': [
         'sports', 'football', 'soccer', 'cricket', 'basketball', 'tennis', 'olympics', 'athlete', 'match',
-        'game', 'tournament', 'league', 'score', 'goal', 'win', 'loss', 'championship'
+        'game', 'tournament', 'league', 'score', 'goal', 'win', 'loss', 'championship', 'lacrosse'
     ],
     'POLITICS': [
         'politics', 'election', 'government', 'senate', 'congress', 'parliament', 'president', 'prime minister',

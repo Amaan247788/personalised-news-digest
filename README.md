@@ -1,111 +1,122 @@
 # Personalised News Digest
 
-A machine learning-based tool for providing personalized news digests to users from web-scraped data. The project uses a Random Forest model with rule-based keyword filtering to classify news articles and provide personalized summaries based on user preferences.
+A portfolio-ready news application that collects fresh Google News RSS headlines,
+classifies them by topic, selects stories around a reader's interests, extracts
+publisher text, and produces a concise personalised digest.
 
-## Features
+The repository also contains the earlier model experiments that led to the demo.
+The clean application path is `app.py` + the `digest_app/` package; the legacy
+training and CSV scripts remain available for comparison.
 
-- **Web Scraping**: Automated collection of news articles from Google News RSS feeds
-- **Advanced Classification**: Machine learning model achieving 99.97% accuracy across 41 news categories
-- **Rule-Based Filtering**: Multi-category keyword-based classification for improved accuracy
-- **Multi-Label Support**: Articles can be assigned multiple categories (e.g., TECH,SCIENCE)
-- **Personalized Selection**: User-driven category selection for customized news digests
-- **Real-Time Processing**: Live article classification and categorization
+## Current project status
 
-## Project Structure
+| Stage | Status | Notes |
+|---|---|---|
+| RSS collection | Working | Fetches category-specific Google News RSS searches from the last day. |
+| Classification | Working with fallback | Whole-word keyword rules, then the existing Random Forest artifacts when present, then the RSS topic. |
+| Personalisation | Working | Selects a configurable number of recent, non-duplicate stories per chosen topic. |
+| Article extraction | Working with fallback | Uses `trafilatura`; blocked/paywalled pages fall back to limited RSS text. |
+| AI summarisation | Working when configured | Uses the OpenAI Responses API; without a key, the app shows a local extractive preview. |
+| Frontend | Working | Streamlit interface intended for a portfolio demo. |
+| Automated tests | Working | Unit coverage for classification, selection, and no-key summarisation. |
 
-```
-Personalise_News_Digest_Project/
-├── webscrapper.py              # Web scraping and classification pipeline
-├── bert_model.py               # Machine learning model training and evaluation
-├── personalised_digest.py      # User interaction and personalized digest generation
-├── text_preprocessing.py       # Text preprocessing utilities
-├── requirements_bert           # Python dependencies
-├── model_development_summary.txt # Project progress and achievements
-└── README.md                   # This file
-```
+## Architecture
 
-## Setup
-
-1. Clone the repository:
-```bash
-git clone https://github.com/Amaan247788/personalised-news-digest.git
-cd personalised-news-digest
-```
-
-2. Create and activate a virtual environment:
-```bash
-python3 -m venv venv
-source venv/bin/activate  # On Windows: venv\Scripts\activate
-```
-
-3. Install dependencies:
-```bash
-pip install -r requirements_bert
+```text
+User topics
+    ↓
+Google News RSS feeds
+    ↓
+Hybrid headline classifier
+  keyword rules → trained model (optional) → feed-topic fallback
+    ↓
+Recent, de-duplicated top stories per topic
+    ↓
+Publisher article extraction → RSS fallback
+    ↓
+OpenAI summary → local preview fallback
+    ↓
+Streamlit personalised digest
 ```
 
-## Usage
+## Run the demo
 
-### Web Scraping and Classification
-
-To scrape news articles and classify them:
+Use a fresh environment instead of the old `venv/`; the checked-in environment
+was created with an older Python/package combination and is not portable.
 
 ```bash
-python webscrapper.py
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install --upgrade pip
+pip install -r requirements-demo.txt
+streamlit run app.py
 ```
 
-This will:
-- Scrape articles from Google News RSS feeds
-- Preprocess and classify articles using rule-based filtering and ML model
-- Save results to timestamped CSV files with predicted categories
-
-### Personalized News Digest
-
-To generate a personalized news digest:
+The app runs without an API key. To enable AI summaries, either enter a key in
+the local sidebar or configure it before starting Streamlit:
 
 ```bash
-python personalised_digest.py
+export OPENAI_API_KEY="your-key"
+export OPENAI_MODEL="gpt-5.4-mini"  # optional override
+streamlit run app.py
 ```
 
-This will:
-- Load the latest classified news data
-- Present available categories to the user
-- Allow user to select categories of interest
-- Generate personalized news summaries (coming soon)
+Never commit a real API key. For Streamlit deployment, copy
+`.streamlit/secrets.toml.example` to `.streamlit/secrets.toml` locally or add the
+same secret in the deployment dashboard.
 
-## Model Performance
+## Run the tests
 
-The current model achieves:
-- **99.97% average accuracy** across all 41 categories
-- **100% accuracy** for 40 out of 41 categories
-- **Rule-based filtering** for TECH, SPORTS, POLITICS, BUSINESS, ENTERTAINMENT, SCIENCE
-- **Multi-label classification** support for articles matching multiple categories
+```bash
+python -m unittest discover -s tests -v
+```
 
-## Technical Stack
+The unit tests avoid network and paid API calls. A live smoke test requires
+internet access and, for AI summaries, an OpenAI API key.
 
-- **Python 3.x**
-- **scikit-learn**: Machine learning implementation
-- **NLTK**: Natural language processing
-- **pandas**: Data manipulation
-- **numpy**: Numerical operations
-- **imbalanced-learn**: Handling class imbalance
+## Main files
 
-## Recent Enhancements
+```text
+app.py                         Streamlit frontend
+digest_app/sources.py          Google News RSS ingestion
+digest_app/classifier.py       Rules + optional legacy model inference
+digest_app/selection.py        Personalised story selection and de-duplication
+digest_app/content.py          Publisher text extraction
+digest_app/summarizer.py       OpenAI and local summary paths
+digest_app/pipeline.py         End-to-end orchestration
+tests/                         Offline unit tests
+requirements-demo.txt          Demo-only dependencies
+```
 
-- Integrated web scraping pipeline using Google News RSS feeds
-- Developed rule-based keyword filtering system for improved accuracy
-- Enabled multi-label category assignment
-- Enhanced model robustness with hybrid rule-based + ML approach
-- Automated CSV output with predicted categories
-- Maintained robust version control and collaborative workflow
+## Legacy research files
 
-## Contributing
+- `bert_model.py` actually trains a TF-IDF + Random Forest hierarchy despite its
+  historical filename.
+- `improved_model.py` and `trainingModel.py` contain earlier neural-network
+  experiments.
+- `webscrapper.py` is the original RSS-to-CSV classification script.
+- `personalised_digest.py` is the original command-line selection and article
+  extraction prototype.
 
-1. Fork the repository
-2. Create a feature branch
-3. Commit your changes
-4. Push to the branch
-5. Create a Pull Request
+The documented 99.97% legacy accuracy should not be used as a portfolio claim.
+In `bert_model.py`, evaluation initializes `y_pred` from the true test labels,
+which leaks the answers into the predictions. The honest next ML milestone is to
+fix that evaluation, save a reproducible train/test report, and compare the model
+against the keyword and feed-topic baselines.
 
-## License
+## Sensible next milestones
 
-This project is licensed under the MIT License - see the LICENSE file for details. 
+1. Record the Streamlit demo using two topics and one or two stories per topic.
+2. Repair the legacy evaluation and publish an honest confusion matrix/F1 score.
+3. Add cached summaries (SQLite is enough) to avoid paying twice for the same URL.
+4. Add a small labelled set of current RSS headlines to measure real-world drift.
+5. Deploy on Streamlit Community Cloud or another Python host with the API key as
+   a server-side secret.
+
+## Demo talking points
+
+For a short portfolio video, show the topic selector, generate a live digest,
+open one source, and point out the metadata under each card: whether article
+extraction succeeded, which summary method ran, and whether classification came
+from rules, the trained model, or the feed fallback. Those labels make the
+engineering trade-offs visible instead of hiding them.

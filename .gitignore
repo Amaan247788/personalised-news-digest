@@ -3,9 +3,15 @@ venv/
 bert_env/
 env/
 .env/
+.env
+.streamlit/secrets.toml
 
 # Dataset
 News_Category_Dataset_v3.json
+news_*.csv
+news_with_categories_*.csv
+results/
+*.log
 
 # Model files
 *.h5
