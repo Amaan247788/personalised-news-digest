@@ -1,0 +1,170 @@
+{
+  "created_at": "2026-07-12T18:06:28.365428+00:00",
+  "dataset_path": "data/raw/News_Category_Dataset_v3.json",
+  "model_path": "models/news_classifier.joblib",
+  "target": "headline-only broad news category classification",
+  "model": "TF-IDF word/bigram features + LinearSVC",
+  "input_features": [
+    "headline"
+  ],
+  "categories": [
+    "BUSINESS",
+    "ENTERTAINMENT",
+    "POLITICS",
+    "SCIENCE",
+    "SPORTS",
+    "TECH"
+  ],
+  "source_category_mapping": "training/label_mapping.py",
+  "split": {
+    "strategy": "stratified row split",
+    "test_size": 0.2,
+    "random_state": 42
+  },
+  "rows": {
+    "total": 83806,
+    "train": 67044,
+    "test": 16762
+  },
+  "label_distribution": {
+    "BUSINESS": 7747,
+    "ENTERTAINMENT": 29627,
+    "POLITICS": 35601,
+    "SCIENCE": 3650,
+    "SPORTS": 5077,
+    "TECH": 2104
+  },
+  "source_category_distribution": {
+    "ARTS": 1509,
+    "ARTS & CULTURE": 1339,
+    "BUSINESS": 5991,
+    "COMEDY": 5400,
+    "CULTURE & ARTS": 1074,
+    "ENTERTAINMENT": 17362,
+    "ENVIRONMENT": 1444,
+    "MEDIA": 2943,
+    "MONEY": 1756,
+    "POLITICS": 35601,
+    "SCIENCE": 2206,
+    "SPORTS": 5077,
+    "TECH": 2104
+  },
+  "accuracy": 0.8378475122300442,
+  "macro_precision": 0.7520050348908563,
+  "macro_recall": 0.7525123790287075,
+  "macro_f1": 0.7521396996065924,
+  "weighted_precision": 0.8383933849144802,
+  "weighted_recall": 0.8378475122300442,
+  "weighted_f1": 0.8380262685927053,
+  "per_category": {
+    "BUSINESS": {
+      "precision": 0.7013715710723192,
+      "recall": 0.7262750161394448,
+      "f1-score": 0.7136060894386299,
+      "support": 1549.0
+    },
+    "ENTERTAINMENT": {
+      "precision": 0.867611475976495,
+      "recall": 0.8471144110698616,
+      "f1-score": 0.85724043715847,
+      "support": 5926.0
+    },
+    "POLITICS": {
+      "precision": 0.8791574279379157,
+      "recall": 0.8908861115011937,
+      "f1-score": 0.8849829113482598,
+      "support": 7121.0
+    },
+    "SCIENCE": {
+      "precision": 0.6449468085106383,
+      "recall": 0.6643835616438356,
+      "f1-score": 0.6545209176788124,
+      "support": 730.0
+    },
+    "SPORTS": {
+      "precision": 0.8360160965794768,
+      "recall": 0.81871921182266,
+      "f1-score": 0.8272772523643603,
+      "support": 1015.0
+    },
+    "TECH": {
+      "precision": 0.5829268292682926,
+      "recall": 0.5676959619952494,
+      "f1-score": 0.5752105896510229,
+      "support": 421.0
+    },
+    "accuracy": 0.8378475122300442,
+    "macro avg": {
+      "precision": 0.7520050348908563,
+      "recall": 0.7525123790287075,
+      "f1-score": 0.7521396996065924,
+      "support": 16762.0
+    },
+    "weighted avg": {
+      "precision": 0.8383933849144802,
+      "recall": 0.8378475122300442,
+      "f1-score": 0.8380262685927053,
+      "support": 16762.0
+    }
+  },
+  "confusion_matrix": {
+    "labels": [
+      "BUSINESS",
+      "ENTERTAINMENT",
+      "POLITICS",
+      "SCIENCE",
+      "SPORTS",
+      "TECH"
+    ],
+    "matrix": [
+      [
+        1125,
+        122,
+        183,
+        42,
+        16,
+        61
+      ],
+      [
+        136,
+        5020,
+        515,
+        114,
+        83,
+        58
+      ],
+      [
+        225,
+        391,
+        6344,
+        86,
+        41,
+        34
+      ],
+      [
+        36,
+        109,
+        65,
+        485,
+        20,
+        15
+      ],
+      [
+        11,
+        96,
+        63,
+        11,
+        831,
+        3
+      ],
+      [
+        71,
+        48,
+        46,
+        14,
+        3,
+        239
+      ]
+    ]
+  }
+}

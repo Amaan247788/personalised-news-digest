@@ -10,6 +10,8 @@ env/
 News_Category_Dataset_v3.json
 news_*.csv
 news_with_categories_*.csv
+data/generated/*
+!data/generated/.gitkeep
 results/
 *.log
 
@@ -17,6 +19,7 @@ results/
 *.h5
 *.keras
 *.pickle
+*.joblib
 tokenizer.pickle
 label_map.pickle
 bert_label_map.pickle

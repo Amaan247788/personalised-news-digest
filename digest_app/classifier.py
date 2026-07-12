@@ -110,6 +110,13 @@ def _load_pickles(model_path: str, vectorizer_path: str):
     return model, vectorizer
 
 
+@lru_cache(maxsize=4)
+def _load_joblib_model(model_path: str):
+    import joblib
+
+    return joblib.load(model_path)
+
+
 def keyword_categories(text: str) -> list[str]:
     """Return broad categories using whole-word/phrase matching.
 
@@ -135,11 +142,17 @@ class HeadlineClassifier:
 
     def __init__(self, project_root: Path | None = None) -> None:
         self.project_root = project_root or Path.cwd()
+        self._title_model = None
+        self._title_model_checked = False
         self._model = None
         self._vectorizer = None
         self._model_checked = False
 
     def classify(self, title: str, feed_category: str = "") -> tuple[list[str], str]:
+        title_prediction = self._predict_with_title_model(title)
+        if title_prediction:
+            return title_prediction, "trained title model"
+
         matches = keyword_categories(title)
         if matches:
             return matches, "keyword rules"
@@ -153,25 +166,62 @@ class HeadlineClassifier:
 
         return ["OTHER"], "fallback"
 
+    def _load_title_model(self) -> bool:
+        if self._title_model_checked:
+            return self._title_model is not None
+
+        self._title_model_checked = True
+        model_path = self.project_root / "models" / "news_classifier.joblib"
+        if not model_path.exists():
+            return False
+
+        try:
+            self._title_model = _load_joblib_model(str(model_path.resolve()))
+        except Exception:
+            self._title_model = None
+            return False
+        return True
+
+    def _predict_with_title_model(self, title: str) -> list[str]:
+        if not self._load_title_model():
+            return []
+
+        try:
+            prediction = str(self._title_model.predict([title])[0]).upper()
+        except Exception:
+            return []
+
+        return [prediction] if prediction in AVAILABLE_CATEGORIES else []
+
     def _load_legacy_model(self) -> bool:
         if self._model_checked:
             return self._model is not None and self._vectorizer is not None
 
         self._model_checked = True
-        model_path = self.project_root / "random_forest_model.pickle"
-        vectorizer_path = self.project_root / "tfidf_vectorizer.pickle"
-        if not model_path.exists() or not vectorizer_path.exists():
-            return False
+        artifact_pairs = (
+            (
+                self.project_root / "random_forest_model.pickle",
+                self.project_root / "tfidf_vectorizer.pickle",
+            ),
+            (
+                self.project_root / "models" / "legacy" / "random_forest_model.pickle",
+                self.project_root / "models" / "legacy" / "tfidf_vectorizer.pickle",
+            ),
+        )
 
-        try:
-            self._model, self._vectorizer = _load_pickles(
-                str(model_path.resolve()), str(vectorizer_path.resolve())
-            )
-        except Exception:
-            self._model = None
-            self._vectorizer = None
-            return False
-        return True
+        for model_path, vectorizer_path in artifact_pairs:
+            if not model_path.exists() or not vectorizer_path.exists():
+                continue
+            try:
+                self._model, self._vectorizer = _load_pickles(
+                    str(model_path.resolve()), str(vectorizer_path.resolve())
+                )
+            except Exception:
+                self._model = None
+                self._vectorizer = None
+                continue
+            return True
+        return False
 
     def _predict_with_legacy_model(self, title: str) -> list[str]:
         if not self._load_legacy_model():
