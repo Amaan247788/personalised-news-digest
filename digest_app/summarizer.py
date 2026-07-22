@@ -16,7 +16,7 @@ on limited source text."""
 class ArticleSummarizer:
     def __init__(self, api_key: str | None = None, model: str | None = None) -> None:
         self.api_key = os.getenv("OPENAI_API_KEY", "") if api_key is None else api_key
-        self.model = model or os.getenv("OPENAI_MODEL", "gpt-5.4-mini")
+        self.model = model or os.getenv("OPENAI_MODEL", "gpt-4.1-mini")
 
     @property
     def ai_enabled(self) -> bool:

@@ -10,6 +10,7 @@ from digest_app.pipeline import build_digest
 
 
 PROJECT_ROOT = Path(__file__).resolve().parent
+DEFAULT_OPENAI_MODEL = "gpt-4.1-mini"
 
 st.set_page_config(
     page_title="The Daily Mix",
@@ -31,22 +32,22 @@ st.markdown(
 )
 
 
+def configured_secret(name: str, default: str = "") -> str:
+    secrets_paths = (
+        Path.home() / ".streamlit" / "secrets.toml",
+        PROJECT_ROOT / ".streamlit" / "secrets.toml",
+    )
+    if not any(path.exists() for path in secrets_paths):
+        return default
+    return st.secrets.get(name, default)
+
+
 def configured_api_key() -> str:
-    if os.getenv("OPENAI_API_KEY"):
-        return os.environ["OPENAI_API_KEY"]
-    try:
-        return st.secrets.get("OPENAI_API_KEY", "")
-    except FileNotFoundError:
-        return ""
+    return os.getenv("OPENAI_API_KEY", "") or configured_secret("OPENAI_API_KEY", "")
 
 
 def configured_model() -> str:
-    if os.getenv("OPENAI_MODEL"):
-        return os.environ["OPENAI_MODEL"]
-    try:
-        return st.secrets.get("OPENAI_MODEL", "gpt-5.4-mini")
-    except FileNotFoundError:
-        return "gpt-5.4-mini"
+    return os.getenv("OPENAI_MODEL", "") or configured_secret("OPENAI_MODEL", DEFAULT_OPENAI_MODEL)
 
 
 st.markdown('<div class="eyebrow">Personalised intelligence · live</div>', unsafe_allow_html=True)
