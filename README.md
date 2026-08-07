@@ -144,11 +144,3 @@ by git. The reproducible metrics are saved in
 3. Add a small labelled set of current RSS headlines to measure real-world drift.
 4. Deploy on Streamlit Community Cloud or another Python host with the API key as
    a server-side secret.
-
-## Demo talking points
-
-For a short portfolio video, show the topic selector, generate a live digest,
-open one source, and point out the metadata under each card: whether article
-extraction succeeded, which summary method ran, and whether classification came
-from rules, the trained model, or the feed fallback. Those labels make the
-engineering trade-offs visible instead of hiding them.
